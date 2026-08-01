@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Home — BookIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Find your perfect stay</h1>
+        <p class="lead text-muted">Browse our handpicked listings and book instantly.</p>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for listing in listings %}
+    <div class="col">
+        <div class="card h-100">
+            {% if listing.image %}
+            <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.name }}"
+                style="height:200px;object-fit:cover;border-radius:12px 12px 0 0;">
+            {% else %}
+            <div
+                style="height:200px;background-color:#e8d5c0;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;">
+                <span style="font-size:3rem;">🏠</span>
+            </div>
+            {% endif %}
+
+
+            <div class="card-body p-3">
+                <h5 class="card-title">
+                    <a href="{% url 'listing_detail' listing.id %}" class="text-decoration-none" style="color:#7c4a2d">
+                        {{ listing.name }}
+                    </a>
+                </h5>
+                <p class="mb-1">
+                    <span class="badge" style="background-color:#c8956c;font-size:0.8rem;">
+                        {{listing.get_listing_type_display }}</span>
+                    <span class="text-muted ms-1"> {{ listing.location }}</span>
+                </p>
+                <p class="card-text">{{ listing.description }}</p>
+            </div>
+            <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                <span class="badge-price">${{ listing.price_per_night }} / night</span>
+                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary btn-sm">View listing</a>
+            </div>
+
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
