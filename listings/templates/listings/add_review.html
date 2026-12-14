@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3>Write a Review </h3>
+                </div>
+                <div class="card-body">
+                    <h5>{{ booking.listing.name }}</h5>
+                    <p><strong>Stay:</strong> {{ booking.check_in }} - {{ booking.check_out }}</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Your Rating</label>
+                            <div class="rating-container">
+                                <!-- ⭐ MANUAL STARS - THIS WORKS 100% ⭐ -->
+                                <label class="rating-option">
+                                    <input type="radio" name="rating" value="1" required>
+                                    <span class="stars">⭐</span>
+                                </label>
+                                <label class="rating-option">
+                                    <input type="radio" name="rating" value="2">
+                                    <span class="stars">⭐⭐</span>
+                                </label>
+                                <label class="rating-option">
+                                    <input type="radio" name="rating" value="3">
+                                    <span class="stars">⭐⭐⭐</span>
+                                </label>
+                                <label class="rating-option">
+                                    <input type="radio" name="rating" value="4">
+                                    <span class="stars">⭐⭐⭐⭐</span>
+                                </label>
+                                <label class="rating-option">
+                                    <input type="radio" name="rating" value="5">
+                                    <span class="stars">⭐⭐⭐⭐⭐</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Your Review</label>
+                            <textarea name="comment" rows="4" class="form-control"
+                                placeholder="Share your experience..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success"> Submit Review</button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-container {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+    }
+
+    .rating-option {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        padding: 8px 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+    .rating-option:hover {
+        background-color: #fff3cd;
+        border-color: #ffc107;
+        transform: scale(1.05);
+    }
+
+    .rating-option input[type="radio"] {
+        display: none;
+    }
+
+    .rating-option .stars {
+        font-size: 1.5rem;
+    }
+
+    .rating-option input[type="radio"]:checked+.stars {
+        color: #ffc107;
+        text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    }
+
+    .rating-option:has(input:checked) {
+        background-color: #ffd700;
+        border-color: #ffc107;
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.3);
+    }
+</style>
+{% endblock %}

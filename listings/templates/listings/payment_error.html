@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3>Payment Error</h3>
+                </div>
+                <div class="card-body">
+                    <h4>Something went wrong</h4>
+                    <p class="text-danger">{{ error }}</p>
+                    <hr>
+                    <p>Please try again or contact support if the problem persists.</p>
+                    <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

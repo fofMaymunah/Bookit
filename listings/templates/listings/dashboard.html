@@ -1,0 +1,57 @@
+{% extends 'base.html'%}
+{% block content %}
+<div class="container mt-5">
+    <h2>My Bookings</h2>
+    <p>You have {{ total_bookings }} booking{{ total_bookings|pluralize }}.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>Upcoming Bookings</h4>
+            {% if upcoming %}
+            {% for booking in upcoming %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>{{ booking.listing.name }}</h5>
+                    <p><strong>Check-in:</strong> {{ booking.check_in }}</p>
+                    <p><strong>Check-out:</strong> {{ booking.check_out }}</p>
+                    <p><strong>Status:</strong>
+                        {% if booking.is_confirmed %}
+                        <span class="badge bg-success">Confirmed ✅</span>
+                        {% else %}
+                        <span class="badge bg-warning">Pending ⏳</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Total:</strong> ${{ booking.amount }}</p>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No upcoming bookings.</p>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <h4>Past Bookings</h4>
+            {% if past %}
+            {% for booking in past %}
+            <div class="card mb-3 bg-light">
+                <div class="card-body">
+                    <h5>{{ booking.listing.name }}</h5>
+                    <p><strong>Check-in:</strong> {{ booking.check_in }}</p>
+                    <p><strong>Check-out:</strong> {{ booking.check_out }}</p>
+                    <p><span class="badge bg-secondary">Completed</span></p>
+
+                    <a href="{% url 'add_review' booking.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                        Write a Review...
+                    </a>
+                </div>
+
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No past bookings.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

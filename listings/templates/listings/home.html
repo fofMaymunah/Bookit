@@ -1,51 +1,154 @@
 {% extends 'base.html' %}
 
-{% block title %}Home — BookIt{% endblock %}
-
 {% block content %}
-<div class="row mb-4">
-    <div class="col">
-        <h1>Find your perfect stay</h1>
-        <p class="lead text-muted">Browse our handpicked listings and book instantly.</p>
-    </div>
-</div>
+<div class="container mt-4">
+    <h1>Find Your Perfect Stay</h1>
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    {% for listing in listings %}
-    <div class="col">
-        <div class="card h-100">
-            {% if listing.image %}
-            <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.name }}"
-                style="height:200px;object-fit:cover;border-radius:12px 12px 0 0;">
-            {% else %}
-            <div
-                style="height:200px;background-color:#e8d5c0;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;">
-                <span style="font-size:3rem;">🏠</span>
+    <!-- Search and Filter Section -->
+    <form method="get" action="{% url 'home' %}" class="mb-4" id="filterForm">
+        <div class="row g-3">
+            <!-- Search -->
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control"
+                    placeholder="Search by location, name, or description..." value="{{ search_query }}">
             </div>
+
+            <!-- Listing Type -->
+            <div class="col-md-2">
+                <select name="listing_type" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for type_value, type_label in listing_types %}
+                    <option value="{{ type_value }}">{{ type_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Min Price -->
+            <div class="col-md-2">
+                <input type="number" name="min_price" class="form-control" placeholder="Min $" value="{{ min_price }}"
+                    onchange="this.form.submit()">
+            </div>
+
+            <!-- Max Price -->
+            <div class="col-md-2">
+                <input type="number" name="max_price" class="form-control" placeholder="Max $" value="{{ max_price }}"
+                    onchange="this.form.submit()">
+            </div>
+
+            <!-- Sort -->
+            <div class="col-md-2">
+                <select name="sort" class="form-select" onchange="this.form.submit()">
+                    <option value="newest">Newest</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">🔍Search</button>
+                <a href="{% url 'home' %}" class="btn btn-secondary">Clear All</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Results Count -->
+    <p class="mt-3 text-muted">
+        {% if search_query or listing_type or min_price or max_price %}
+        Found {{ listings|length }} listing{{ listings|length|pluralize }} matching your criteria
+        {% else %}
+        Showing all {{ listings|length }} listing{{ listings|length|pluralize }}
+        {% endif %}
+    </p>
+
+    <!-- Listings Grid -->
+    <div class="row mt-3">
+        {% for listing in listings %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if listing.image %}
+                <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.name }}"
+                    style="height:200px;object-fit:cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.name }}</h5>
+                    <p class="card-text text-muted">{{ listing.location }}</p>
+                    <p class="card-text"><small>{{ listing.description|truncatewords:15 }}</small></p>
+                    <p class="card-text"><strong>${{ listing.price_per_night }}</strong> / night</p>
+                    <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No listings found matching your criteria. Try adjusting your search.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if listings.has_other_pages %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if listings.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page=1&search={{ search_query }}&listing_type={{ listing_type }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ listings.previous_page_number }}&search={{ search_query }}&listing_type={{ listing_type }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}">Previous</a>
+            </li>
             {% endif %}
 
+            <li class="page-item active">
+                <span class="page-link">Page {{ listings.number }} of {{ listings.paginator.num_pages }}</span>
+            </li>
 
-            <div class="card-body p-3">
-                <h5 class="card-title">
-                    <a href="{% url 'listing_detail' listing.id %}" class="text-decoration-none" style="color:#7c4a2d">
-                        {{ listing.name }}
-                    </a>
-                </h5>
-                <p class="mb-1">
-                    <span class="badge" style="background-color:#c8956c;font-size:0.8rem;">
-                        {{listing.get_listing_type_display }}</span>
-                    <span class="text-muted ms-1"> {{ listing.location }}</span>
-                </p>
-                <p class="card-text">{{ listing.description }}</p>
-            </div>
-            <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-                <span class="badge-price">${{ listing.price_per_night }} / night</span>
-                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary btn-sm">View listing</a>
-            </div>
-
-        </div>
-
-    </div>
-    {% endfor %}
+            {% if listings.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ listings.next_page_number }}&search={{ search_query }}&listing_type={{ listing_type }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ listings.paginator.num_pages }}&search={{ search_query }}&listing_type={{ listing_type }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 </div>
+
+<!-- JavaScript to set selected values -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set listing type
+        const listingType = '{{ listing_type }}';
+        if (listingType) {
+            const select = document.querySelector('select[name="listing_type"]');
+            for (let option of select.options) {
+                if (option.value === listingType) {
+                    option.selected = true;
+                    break;
+                }
+            }
+        }
+
+        // Set sort
+        const sortBy = '{{ sort_by }}';
+        if (sortBy) {
+            const select = document.querySelector('select[name="sort"]');
+            for (let option of select.options) {
+                if (option.value === sortBy) {
+                    option.selected = true;
+                    break;
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}

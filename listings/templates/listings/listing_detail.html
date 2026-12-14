@@ -29,10 +29,58 @@
 <h2>Current bookings</h2>
 {% for booking in bookings %}
 <div class="booking-item">
-    <strong>{{ booking.user.username }}</strong> —
+    <strong> Booked </strong> —
     {{ booking.check_in }} to {{ booking.check_out }}
 </div>
 {% empty %}
 <p class="text-muted">No bookings yet for this listing.</p>
 {% endfor %}
+<!-- ===== REVIEWS SECTION ===== -->
+<hr class="my-4">
+
+<h2>Reviews</h2>
+
+{% if average_rating %}
+<div class="mb-3">
+    <h4>
+        <span>
+            {% if average_rating >= 1 %}⭐{% endif %}
+            {% if average_rating >= 2 %}⭐{% endif %}
+            {% if average_rating >= 3 %}⭐{% endif %}
+            {% if average_rating >= 4 %}⭐{% endif %}
+            {% if average_rating >= 5 %}⭐{% endif %}
+        </span>
+        {{ average_rating|floatformat:1 }} / 5 ({{ reviews|length }} review{{ reviews|length|pluralize }})
+    </h4>
+</div>
+{% else %}
+<p><em>No reviews yet. Be the first to review!</em></p>
+{% endif %}
+
+{% if reviews %}
+{% for review in reviews %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <h5 class="card-title">{{ review.user.username }}</h5>
+            <span>
+                <span>
+                    {% if review.rating >= 1 %}⭐{% endif %}
+                    {% if review.rating >= 2 %}⭐{% endif %}
+                    {% if review.rating >= 3 %}⭐{% endif %}
+                    {% if review.rating >= 4 %}⭐{% endif %}
+                    {% if review.rating >= 5 %}⭐{% endif %}
+                </span>
+                {{ review.rating }}/5
+            </span>
+        </div>
+        <p class="card-text">{{ review.comment }}</p>
+        <small class="text-muted">{{ review.created_at|date:"F j, Y" }}</small>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<p>No reviews yet.</p>
+{% endif %}
+
 {% endblock %}

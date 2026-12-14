@@ -1,5 +1,6 @@
 from django import forms
-from .models import Booking
+from .models import Booking, Review
+
 
 class BookingForm(forms.ModelForm):
     class Meta:
@@ -32,3 +33,27 @@ class BookingForm(forms.ModelForm):
             if overlapping.exists():
                 raise forms.ValidationError("These dates are already booked for listing. Please choose different dates.")
         return cleaned_data
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'comment']
+        widgets = {
+            'rating': forms.RadioSelect(choices=[
+                (1, '⭐'),
+                (2, '⭐⭐'),
+                (3, '⭐⭐⭐'),
+                (4, '⭐⭐⭐⭐'),
+                (5, '⭐⭐⭐⭐⭐'),
+            ]),
+            'comment': forms.Textarea(attrs={
+                'rows': 4, 
+                'placeholder': 'Share your experience...',
+                'class': 'form-control',
+                }),
+        }
+        labels = {
+            'rating': 'Your Rating',
+            'comment': 'Your Review',
+        }    

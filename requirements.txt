@@ -2,7 +2,7 @@ asgiref==3.11.1
 certifi==2026.7.22
 charset-normalizer==3.4.9
 colorama==0.4.6
-Django==6.0.6
+Django==4.2.20
 django-filter==23.5
 djangorestframework==3.17.1
 djangorestframework_simplejwt==5.5.1
