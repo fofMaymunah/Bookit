@@ -13,7 +13,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 import os
+from dotenv import load_dotenv
 
+load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -148,10 +150,11 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': False,
     }
-STRIPE_PUBLISHABLE_KEY = 'pk_test_51Txhp4Csj7x9kSV4Oxv44ygaWNcPwDhgTCAlzYWeMwsAz5b8x6s2QZ7YBR8AbLCeFoZigcgBYhazWJQiRMbShdTu00kTN0gsoV'
-# STRIPE_SECRET_KEY = 'sk_test_51Txhp4Csj7x9kSV41V9pWC10Mwp3zyOR1QuShtdibADVJNxABPTCnPFUbThbbwhhWI8V5fEECjFCQe8s0ThJVHGE00E8CQ42xy'
+STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
-STRIPE_WEBHOOK_SECRET = 'whsec_f959981f1962d7dab46b02d3129f33694117f4810ec94b4f8972d469d97a898c'
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+
+
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
