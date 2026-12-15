@@ -166,13 +166,9 @@ EMAIL_HOST_PASSWORD = 'gwquhyerqsdbnzox'
 DEFAULT_FROM_EMAIL = 'fofmaimouna678@gmail.com'
 
 # Production settings for PythonAnywhere
-import os
-
-if not DEBUG:
-    ALLOWED_HOSTS = [
+ALLOWED_HOSTS = [
         'YOUR_USERNAME.pythonanywhere.com',
         'www.YOUR_USERNAME.pythonanywhere.com',
     ]
-    
-    STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
     
